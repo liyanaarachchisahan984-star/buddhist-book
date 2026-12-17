@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Books Library</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Noto Sans Sinhala', sans-serif;
+  }
+
+  body {
+    background: #141414;
+    color: #ffffff;
+    min-height: 100vh;
+    padding-bottom: 40px;
+  }
+
+  /* Top Netflix-style Header */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: linear-gradient(180deg, rgba(20, 20, 20, 0.96) 70%, rgba(20, 20, 20, 0) 100%);
+    padding: 14px 16px 22px;
+  }
+
+  .topbar-inner {
+    max-width: 1120px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .header-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .back-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background 0.2s ease, transform 0.2s ease;
+  }
+
+  .back-btn:hover {
+    background: rgba(255, 255, 255, 0.16);
+    transform: scale(1.05);
+  }
+
+  .back-btn img {
+    width: 22px;
+    height: 22px;
+    object-fit: contain;
+  }
+
+  .page-title {
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: 0.2px;
+    color: #ffffff;
+  }
+
+  /* Search Input */
+  .search-box {
+    position: relative;
+    width: 100%;
+  }
+
+  .search-box i {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #9ca3af;
+    font-size: 14px;
+  }
+
+  .search-box input {
+    width: 100%;
+    padding: 11px 14px 11px 40px;
+    border-radius: 8px;
+    border: 1px solid #2b2b2b;
+    background: #222222;
+    font-size: 14px;
+    color: #ffffff;
+    outline: none;
+    transition: border-color 0.2s ease, background 0.2s ease;
+  }
+
+  .search-box input::placeholder {
+    color: #8e8e93;
+  }
+
+  .search-box input:focus {
+    background: #2a2a2a;
+    border-color: #e50914;
+  }
+
+  /* Category Pills */
+  .categories {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 2px;
+    scrollbar-width: none;
+  }
+  .categories::-webkit-scrollbar { display: none; }
+
+  .cat-chip {
+    border: 1px solid #2f2f2f;
+    background: #1f1f1f;
+    color: #d1d5db;
+    padding: 7px 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.2s ease;
+  }
+
+  .cat-chip:hover {
+    background: #2a2a2a;
+    color: #ffffff;
+  }
+
+  .cat-chip.active {
+    background: #e50914;
+    border-color: #e50914;
+    color: #ffffff;
+  }
+
+  /* Grid */
+  .container {
+    max-width: 1120px;
+    margin: 6px auto 0;
+    padding: 0 16px;
+  }
+
+  .section-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+
+  .section-heading h2 {
+    font-size: 16px;
+    font-weight: 700;
+    color: #f3f4f6;
+  }
+
+  .book-count {
+    font-size: 12px;
+    font-weight: 600;
+    color: #d1d5db;
+    background: #242424;
+    padding: 4px 10px;
+    border-radius: 999px;
+  }
+
+  .books-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+  }
+
+  @media (min-width: 640px) {
+    .books-grid {
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+  }
+
+  @media (min-width: 960px) {
+    .books-grid {
+      grid-template-columns: repeat(5, 1fr);
+      gap: 20px;
+    }
+  }
+
+  /* Netflix Style Card */
+  .book-card {
+    background: #1c1c1c;
+    border-radius: 8px;
+    overflow: hidden;
+    cursor: pointer;
+    position: relative;
+    transition: transform 0.22s ease, box-shadow 0.22s ease;
+  }
+
+  .book-card:hover {
+    transform: scale(1.03);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.65);
+    z-index: 2;
+  }
+
+  .cover-wrap {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 2 / 3;
+    background: #262626;
+    overflow: hidden;
+  }
+
+  .cover-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .book-badge {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    background: #e50914;
+    color: #ffffff;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 3px 7px;
+    border-radius: 4px;
+    letter-spacing: 0.3px;
+  }
+
+  .book-info {
+    padding: 10px;
+    background: linear-gradient(180deg, #1a1a1a 0%, #141414 100%);
+  }
+
+  .book-title {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #ffffff;
+    line-height: 1.35;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .book-author {
+    font-size: 11.5px;
+    color: #a1a1aa;
+    margin-top: 3px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .empty-state {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 48px 20px;
+    background: #1c1c1c;
+    border-radius: 10px;
+    color: #9ca3af;
+  }
+
+  .empty-state i {
+    font-size: 30px;
+    color: #6b7280;
+    margin-bottom: 10px;
+    display: block;
+  }
+
+  /* Same-page Book Reader Section */
+  .reader-view {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 120;
+    background: #141414;
+    flex-direction: column;
+  }
+
+  .reader-view.active {
+    display: flex;
+  }
+
+  .reader-topbar {
+    height: 60px;
+    padding: 0 14px;
+    background: #1b1b1b;
+    border-bottom: 1px solid #2b2b2b;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+
+  .reader-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    flex: 1;
+  }
+
+  .reader-meta {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .reader-title {
+    font-size: 14.5px;
+    font-weight: 700;
+    color: #ffffff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .reader-sub {
+    font-size: 11.5px;
+    color: #a1a1aa;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .btn-external {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 11px;
+    border-radius: 6px;
+    background: #e50914;
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none;
+    border: none;
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .btn-external:hover {
+    background: #f40612;
+  }
+
+  .reader-stage {
+    position: relative;
+    flex: 1;
+    width: 100%;
+    height: calc(100vh - 60px);
+    background: #141414;
+  }
+
+  .reader-loader {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    background: #141414;
+    color: #e5e7eb;
+    font-size: 13px;
+    font-weight: 600;
+    z-index: 5;
+  }
+
+  .reader-loader.hidden {
+    display: none;
+  }
+
+  .spinner {
+    width: 30px;
+    height: 30px;
+    border: 3px solid #2c2c2c;
+    border-top-color: #e50914;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+
+  iframe#bookFrame {
+    width: 100%;
+    height: 100%;
+    border: none;
+    background: #ffffff;
+    display: block;
+  }
+
+  /* No Internet Screen (nointernet.png) */
+  .no-internet-screen {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    background: #141414;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    text-align: center;
+    gap: 16px;
+  }
+
+  .no-internet-screen.active {
+    display: flex;
+  }
+
+  .no-internet-screen img {
+    max-width: 260px;
+    width: 75%;
+    height: auto;
+    object-fit: contain;
+  }
+
+  .retry-btn {
+    padding: 10px 20px;
+    border-radius: 8px;
+    border: none;
+    background: #e50914;
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .retry-btn:hover {
+    background: #f40612;
+  }
+</style>
+</head>
+<body>
+
+<!-- Main Library View -->
+<div id="libraryView">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="header-row">
+        <button class="back-btn" onclick="goBack()" aria-label="Back">
+          <img src="back.png" alt="Back">
+        </button>
+        <h1 class="page-title">පොත් එකතුව</h1>
+      </div>
+
+      <div class="search-box">
+        <i class="fas fa-search"></i>
+        <input type="text" id="searchInput" placeholder="පොතේ නම හෝ කතුවරයා සොයන්න..." oninput="filterBooks()">
+      </div>
+
+      <div class="categories" id="categoryBar"></div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="section-heading">
+      <h2 id="activeCategoryTitle">සියලුම පොත්</h2>
+      <span class="book-count" id="bookCount">0 books</span>
+    </div>
+
+    <div class="books-grid" id="booksGrid"></div>
+  </main>
+</div>
+
+<!-- Same-Page Book Reader View -->
+<section class="reader-view" id="readerView" aria-label="Book Reader">
+  <div class="reader-topbar">
+    <div class="reader-left">
+      <button class="back-btn" onclick="closeBookReader()" aria-label="Back to books">
+        <img src="back.png" alt="Back">
+      </button>
+      <div class="reader-meta">
+        <div class="reader-title" id="readerTitle">Book Title</div>
+        <div class="reader-sub" id="readerAuthor">Author</div>
+      </div>
+    </div>
+    <a class="btn-external" id="externalLinkBtn" href="#" target="_blank" rel="noopener noreferrer">
+      <i class="fas fa-up-right-from-square"></i>
+      <span>Open Link</span>
+    </a>
+  </div>
+
+  <div class="reader-stage">
+    <div class="reader-loader" id="readerLoader">
+      <div class="spinner"></div>
+      <span>පොත load වෙමින් පවතී...</span>
+    </div>
+    <iframe id="bookFrame" src="" allow="autoplay" loading="eager"></iframe>
+  </div>
+</section>
+
+<!-- No Internet Screen -->
+<div class="no-internet-screen" id="noInternetScreen">
+  <img src="nointernet.png" alt="No Internet">
+  <button class="retry-btn" onclick="checkConnection()">නැවත උත්සාහ කරන්න</button>
+</div>
+
+<script>
+  const BOOKS_DATA = [
+    {
+      id: "b1",
+      title: "සෙත් පිරිත් පොත",
+      author: "ධර්ම ග්‍රන්ථ එකතුව",
+      category: "පිරිත්",
+      badge: "NEW",
+      cover: "https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?auto=format&fit=crop&w=600&q=80",
+      link: "https://mozilla.github.io/pdf.js/web/viewer.html"
+    },
+    {
+      id: "b2",
+      title: "ධම්ම පදය - සිංහල අර්ථය",
+      author: "ත්‍රිපිටක සාහිත්‍යය",
+      category: "ධර්මය",
+      badge: "READ",
+      cover: "https://images.unsplash.com/photo-1512820790803-83ca734da794?auto=format&fit=crop&w=600&q=80",
+      link: "https://www.gutenberg.org/ebooks/2017"
+    },
+    {
+      id: "b3",
+      title: "ආනාපානසති මඟ පෙන්වීම",
+      author: "භාවනා අත්පොත",
+      category: "භාවනා",
+      badge: "GUIDE",
+      cover: "https://images.unsplash.com/photo-1507842217343-583bb7270b66?auto=format&fit=crop&w=600&q=80",
+      link: "https://archive.org/embed/buddhisttexts"
+    },
+    {
+      id: "b4",
+      title: "සිංහල සාහිත්‍ය කෙටිකතා",
+      author: "නව කතා එකතුව",
+      category: "සාහිත්‍යය",
+      badge: "PDF",
+      cover: "https://images.unsplash.com/photo-1495446815901-a7297e633e8d?auto=format&fit=crop&w=600&q=80",
+      link: "https://www.gutenberg.org/ebooks/1342"
+    }
+  ];
+
+  let selectedCategory = "All";
+  let currentActiveBook = null;
+
+  function goBack() {
+    window.location.href = "index.html";
+  }
+
+  function showNoInternet() {
+    document.getElementById("noInternetScreen").classList.add("active");
+  }
+
+  function hideNoInternet() {
+    document.getElementById("noInternetScreen").classList.remove("active");
+  }
+
+  function checkConnection() {
+    if (!navigator.onLine) {
+      showNoInternet();
+      return false;
+    }
+    hideNoInternet();
+    if (currentActiveBook) {
+      loadBookIntoFrame(currentActiveBook);
+    }
+    return true;
+  }
+
+  window.addEventListener("offline", () => {
+    showNoInternet();
+  });
+
+  window.addEventListener("online", () => {
+    hideNoInternet();
+    if (currentActiveBook) {
+      loadBookIntoFrame(currentActiveBook);
+    }
+  });
+
+  function getCategories() {
+    const cats = new Set(["All"]);
+    BOOKS_DATA.forEach(b => {
+      if (b.category) cats.add(b.category);
+    });
+    return Array.from(cats);
+  }
+
+  function renderCategories() {
+    const bar = document.getElementById("categoryBar");
+    const categories = getCategories();
+
+    bar.innerHTML = categories.map(cat => {
+      const label = cat === "All" ? "සියල්ල" : cat;
+      const activeClass = selectedCategory === cat ? "active" : "";
+      return `<button class="cat-chip ${activeClass}" onclick="selectCategory('${cat.replace(/'/g, "\\'")}')">${label}</button>`;
+    }).join("");
+  }
+
+  function selectCategory(cat) {
+    selectedCategory = cat;
+    document.getElementById("activeCategoryTitle").textContent =
+      cat === "All" ? "සියලුම පොත්" : cat;
+    renderCategories();
+    filterBooks();
+  }
+
+  function filterBooks() {
+    const query = document.getElementById("searchInput").value.trim().toLowerCase();
+    const filtered = BOOKS_DATA.filter(book => {
+      const matchesCat = selectedCategory === "All" || book.category === selectedCategory;
+      const matchesQuery =
+        !query ||
+        String(book.title || "").toLowerCase().includes(query) ||
+        String(book.author || "").toLowerCase().includes(query) ||
+        String(book.category || "").toLowerCase().includes(query);
+      return matchesCat && matchesQuery;
+    });
+
+    renderBooks(filtered);
+  }
+
+  function formatEmbedUrl(url) {
+    if (!url) return "";
+    const driveMatch = url.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/);
+    if (driveMatch && driveMatch[1]) {
+      return `https://drive.google.com/file/d/${driveMatch[1]}/preview`;
+    }
+    return url;
+  }
+
+  function renderBooks(list) {
+    const grid = document.getElementById("booksGrid");
+    const countEl = document.getElementById("bookCount");
+    countEl.textContent = `${list.length} ${list.length === 1 ? "book" : "books"}`;
+
+    if (!list.length) {
+      grid.innerHTML = `
+        <div class="empty-state">
+          <i class="fas fa-book"></i>
+          <p>ගැළපෙන පොත් හමු නොවීය</p>
+        </div>
+      `;
+      return;
+    }
+
+    grid.innerHTML = list.map(book => `
+      <article class="book-card" onclick="openBook('${book.id}')">
+        <div class="cover-wrap">
+          <img src="${book.cover}" alt="${book.title}" loading="lazy" onerror="this.src='https://via.placeholder.com/400x600/222222/ffffff?text=No+Cover'">
+          ${book.badge ? `<span class="book-badge">${book.badge}</span>` : ""}
+        </div>
+        <div class="book-info">
+          <div class="book-title">${book.title}</div>
+          <div class="book-author">${book.author || ""}</div>
+        </div>
+      </article>
+    `).join("");
+  }
+
+  function loadBookIntoFrame(book) {
+    const frame = document.getElementById("bookFrame");
+    const loader = document.getElementById("readerLoader");
+    loader.classList.remove("hidden");
+
+    const embedUrl = formatEmbedUrl(book.link);
+    frame.onload = () => {
+      loader.classList.add("hidden");
+    };
+    frame.onerror = () => {
+      loader.classList.add("hidden");
+      if (!navigator.onLine) showNoInternet();
+    };
+    frame.src = embedUrl;
+
+    setTimeout(() => {
+      loader.classList.add("hidden");
+      if (!navigator.onLine) showNoInternet();
+    }, 3500);
+  }
+
+  function openBook(bookId) {
+    if (!navigator.onLine) {
+      showNoInternet();
+      return;
+    }
+
+    const book = BOOKS_DATA.find(b => b.id === bookId);
+    if (!book || !book.link) return;
+
+    currentActiveBook = book;
+    const readerView = document.getElementById("readerView");
+    const titleEl = document.getElementById("readerTitle");
+    const authorEl = document.getElementById("readerAuthor");
+    const extBtn = document.getElementById("externalLinkBtn");
+
+    titleEl.textContent = book.title || "Online Book";
+    authorEl.textContent = book.author || book.category || "";
+    extBtn.href = book.link;
+
+    readerView.classList.add("active");
+    document.body.style.overflow = "hidden";
+    loadBookIntoFrame(book);
+  }
+
+  function closeBookReader() {
+    const readerView = document.getElementById("readerView");
+    const frame = document.getElementById("bookFrame");
+    currentActiveBook = null;
+    readerView.classList.remove("active");
+    frame.src = "";
+    document.body.style.overflow = "";
+  }
+
+  if (!navigator.onLine) {
+    showNoInternet();
+  }
+
+  renderCategories();
+  renderBooks(BOOKS_DATA);
+</script>
+</body>
+</html>
